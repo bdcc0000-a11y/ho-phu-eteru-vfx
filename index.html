@@ -3927,7 +3927,7 @@ trapArts.push(...[15,2,4,8,9,3,12,11,16,29,10,7,0,15,30,31].map((n,k)=>[arts[n][
 const planForm=['volley','wings','wall','chains','shield','fire','shards','lotus','flag','chains','thunder','wings','claw','wall','clock','rain','volley','wall','flag','draw'];
 const planSummary=i=>TRAPS[i][3]||['Bắn trả · 4 sát thương','Cứu mạng · Còn 1 máu','Chặn đòn · Rút 1 lá','Chiến pháp bị vô hiệu'][i];
 const strikeArt=['cut','#ffd682','sword'];
-const minimalMotion=()=>P.less||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const minimalMotion=()=>!window.__forceFX&&(P.less||matchMedia('(prefers-reduced-motion: reduce)').matches);
 const areaOf=el=>{
  if(!el)return null;
  const r=el.getBoundingClientRect();
@@ -4311,7 +4311,7 @@ function impact(o,art,ms=580,lag=0){
 
 // Resolve the original positions before updating the DOM. No hand or face-down information is disclosed.
 let animating=false,recapTimer=0;
-const littleTime=x=>Math.round(x*(minimalMotion()?.15:P.fast?.46:1));
+const littleTime=x=>Math.round(x*(window.__forceFX?1:minimalMotion()?.15:P.fast?.46:1));
 function beforeOrder(type,args){
  const side=B.side,old=new Map();
  for(const owner of B.p)for(const u of [owner,...fields(owner)]){
@@ -4578,7 +4578,7 @@ const warCard=i=>CARDS.find(c=>c.act===i&&c.f===warFaction)||CARDS.find(c=>c.act
 function warGallery(f=warFaction){
  warFaction=f;
  const entries=[...new Set(CARDS.filter(c=>c.f===f).map(c=>c.act))].sort((a,z)=>a-z);
- popup('Diễn võ · 104 chiến pháp · VFX Eteru','<p class="warCredit">Hiệu ứng skill: Eteru VFX by SunneV (Apache-2.0) · 104 preset riêng cho 104 chiến pháp</p><div class="warTabs">'+FACTIONS.map((n,k)=>bt('gallery:'+k,n,'',f===k?'gold':'btn')).join('')+'</div><div class="warGrid">'+entries.map(i=>{
+ popup('Diễn võ · 104 chiến pháp · VFX Eteru','<p class="warCredit">Hiệu ứng skill: Eteru VFX by SunneV (Apache-2.0) · 104 preset riêng cho 104 chiến pháp · Bấm một chiến pháp để xem hiệu ứng phát trên mục tiêu</p><div class="warTabs">'+FACTIONS.map((n,k)=>bt('gallery:'+k,n,'',f===k?'gold':'btn')).join('')+'</div><div class="warGrid">'+entries.map(i=>{
   const c=CARDS.find(x=>x.act===i&&x.f===f);
   return bt('reel:'+i,picture(c.id)+'<span><b>'+c.skill+'</b><small>'+c.name+'</small></span>','','warEntry')
  }).join('')+'</div>','gallery',true)
@@ -5007,7 +5007,7 @@ function aftermath(seq){
 function closeDemo(){document.querySelectorAll('.warFilm').forEach(x=>x.remove());
  $('fx').classList.remove('demoFX');inkFX.clear()
 }
-async function previewSkill(id,team,reel=false){  inkFX.clear();
+async function previewSkill(id,team,reel=false){  window.__forceFX=true;clearTimeout(window.__forceFXT);window.__forceFXT=setTimeout(()=>window.__forceFX=false,5600);inkFX.clear();
  const c=CARDS[id],a=c.act,art=arts[a],kind=ACT[a][0];
  const teamSelf=[9,29,35,45,50,62,65,77,79,93,96,100].includes(a);
  const foeSelf=[42,84].includes(a);
@@ -5038,6 +5038,7 @@ async function previewSkill(id,team,reel=false){  inkFX.clear();
  setTimeout(()=>{
   if(!arena.isConnected)return;
   skillImpact(rects,art,span,id);
+  setTimeout(()=>{if(arena.isConnected)skillImpact(rects,art,span,id)},1550);
   if(enemy)battleSound('metal');
   motion(arena.lastElementChild,[{filter:'brightness(1.75)',transform:'scale(1.06)'},{filter:'brightness(1)',transform:'none'}],littleTime(360));
  },ms)
